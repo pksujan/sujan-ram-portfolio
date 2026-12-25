@@ -1,13 +1,11 @@
+
 // @ts-check
 import { defineConfig } from "astro/config";
 import tailwind from "@astrojs/tailwind";
-
 import react from "@astrojs/react";
 
-// https://astro.build/config
 export default defineConfig({
-  site: "https://themewagon.github.io",
-  base: "/dark-minimal",
+  site: "https://sujan-ram-portfolio-bthg.vercel.app",
   integrations: [tailwind(), react()],
   vite: {
     resolve: {

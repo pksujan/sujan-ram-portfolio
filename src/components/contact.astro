@@ -1,4 +1,4 @@
-```astro
+
 <section id="contact" class="w-full py-12 border-t border-[#ffffff10]">
   <div class="max-w-5xl mx-auto">
     <h2 class="text-lg text-[var(--sec)] mb-2 shiny-sec">
@@ -73,52 +73,49 @@
   </div>
 </section>
 
-<script type="module" is:inline>
-  const form = document.getElementById("contact-form");
-  const formMessage = document.getElementById("form-message");
-  const submitButton = document.getElementById("submit-button");
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact-form");
+  const formMessage = document.querySelector<HTMLDivElement>("#form-message");
+  const submitButton = document.querySelector<HTMLButtonElement>("#submit-button");
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  if (form && formMessage && submitButton) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
 
-    submitButton.disabled = true;
-    submitButton.textContent = "Sending...";
-    formMessage.classList.add("hidden");
+      submitButton.disabled = true;
+      submitButton.textContent = "Sending...";
+      formMessage.classList.add("hidden");
 
-    try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        body: new FormData(form),
-        headers: {
-          Accept: "application/json"
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: {
+            Accept: "application/json"
+          }
+        });
+
+        if (response.ok) {
+          form.reset();
+          formMessage.textContent =
+            "✅ Thank you! Your message has been sent successfully.";
+        } else {
+          const data = await response.json().catch(() => ({}));
+
+          formMessage.textContent =
+            data.errors?.map((error: { message: string }) => error.message).join(", ") ||
+            "❌ Unable to send your message. Please try again.";
         }
-      });
-
-      if (response.ok) {
-        form.reset();
-        formMessage.textContent =
-          "✅ Thank you! Your message has been sent successfully.";
-        formMessage.classList.remove("hidden");
-      } else {
-        const data = await response.json().catch(() => ({}));
+      } catch (error) {
+        console.error("Contact form error:", error);
 
         formMessage.textContent =
-          data.errors?.map(error => error.message).join(", ") ||
-          "❌ Unable to send your message. Please try again.";
-
+          "❌ Network error. Please check your internet connection and try again.";
+      } finally {
         formMessage.classList.remove("hidden");
+        submitButton.disabled = false;
+        submitButton.textContent = "Send Message";
       }
-    } catch (error) {
-      console.error("Contact form error:", error);
-
-      formMessage.textContent =
-        "❌ Network error. Please check your internet connection and try again.";
-
-      formMessage.classList.remove("hidden");
-    } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = "Send Message";
-    }
-  });
+    });
+  }
 </script>
-```
